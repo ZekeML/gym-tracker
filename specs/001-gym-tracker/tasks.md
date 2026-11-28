@@ -24,7 +24,7 @@ Estado: aprobada
   - Hecho cuando: todas las pruebas de restricciones pasan.
   - Entendé: qué restricciones impone la base y cuáles quedan en el código.
 
-- [ ] **T3. Lógica pura de la fase 1.** RF-5b, RF-6, RF-14, RF-15, RF-17, RNF-4
+- [x] **T3. Lógica pura de la fase 1.** RF-5b, RF-6, RF-14, RF-15, RF-17, RNF-4
   - Se implementan `week_start`, `validate_set`, `validate_session_date`, `validate_template_items` y `resolve_version`, sin tocar la base ni la web. Las pruebas usan datos de ejemplo.
   - Hecho cuando: las pruebas unitarias pasan con los casos del plan: fecha futura, serie con un solo campo, serie vacía omitida, ejercicio repetido en una plantilla, versión vigente en una fecha, fecha anterior a la primera versión y dos versiones del mismo día.
   - Entendé: qué hace `resolve_version` y por qué recibe los datos como parámetro.

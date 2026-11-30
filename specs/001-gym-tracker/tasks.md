@@ -29,7 +29,7 @@ Estado: aprobada
   - Hecho cuando: las pruebas unitarias pasan con los casos del plan: fecha futura, serie con un solo campo, serie vacía omitida, ejercicio repetido en una plantilla, versión vigente en una fecha, fecha anterior a la primera versión y dos versiones del mismo día.
   - Entendé: qué hace `resolve_version` y por qué recibe los datos como parámetro.
 
-- [ ] **T4. Ejercicios.** RF-1, RF-2, RF-3, RF-4
+- [x] **T4. Ejercicios.** RF-1, RF-2, RF-3, RF-4
   - Pantalla para crear, renombrar y eliminar ejercicios.
   - Hecho cuando: las pruebas de rutas pasan (duplicado rechazado sin distinguir mayúsculas, renombrar cambia el nombre en todos lados, eliminación bloqueada con mensaje si está en uso) y se verifica a mano en el navegador.
 

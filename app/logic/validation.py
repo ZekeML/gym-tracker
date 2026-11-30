@@ -57,6 +57,14 @@ def validate_template_items(items):
     return normalized
 
 
+def normalize_exercise_name(name: str) -> tuple[str, str]:
+    """Return the cleaned display name and its case-insensitive key."""
+    cleaned = " ".join((name or "").split())
+    if not cleaned:
+        raise ValueError("El nombre del ejercicio no puede estar vacío.")
+    return cleaned, cleaned.lower()
+
+
 def _is_empty(value) -> bool:
     return value is None or (isinstance(value, str) and not value.strip())
 

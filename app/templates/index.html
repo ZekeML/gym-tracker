@@ -1,14 +1,9 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gym Tracker</title>
-</head>
-<body>
-  <main>
-    <h1>Gym Tracker</h1>
-    <p>Registro local de entrenamientos. La aplicación está en construcción.</p>
-  </main>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Gym Tracker{% endblock %}
+
+{% block content %}
+  <h1>Gym Tracker</h1>
+  <p>Registro local de entrenamientos.</p>
+  <p><a class="button-link" href="/exercises">Administrar ejercicios</a></p>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Ejercicios — Gym Tracker{% endblock %}
+
+{% block content %}
+  <h1>Ejercicios</h1>
+
+  {% if ok_message %}
+    <p class="message message-ok" role="status">{{ ok_message }}</p>
+  {% endif %}
+  {% if error_message %}
+    <p class="message message-error" role="alert">{{ error_message }}</p>
+  {% endif %}
+
+  <section aria-labelledby="new-exercise-title">
+    <h2 id="new-exercise-title">Nuevo ejercicio</h2>
+    <form method="post" action="/exercises" class="stack">
+      <label for="new-name">Nombre</label>
+      <input id="new-name" name="name" type="text" required>
+      <button type="submit">Crear</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="exercise-list-title">
+    <h2 id="exercise-list-title">Lista</h2>
+    {% if exercises %}
+      <ul class="exercise-list">
+        {% for exercise in exercises %}
+          <li class="exercise-item">
+            <form method="post" action="/exercises/{{ exercise['id'] }}/rename" class="stack">
+              <label for="name-{{ exercise['id'] }}">Nombre</label>
+              <input id="name-{{ exercise['id'] }}" name="name" type="text" value="{{ exercise['name'] }}" required>
+              <button type="submit">Renombrar</button>
+            </form>
+            <form method="post" action="/exercises/{{ exercise['id'] }}/delete">
+              <button type="submit" class="danger">Eliminar</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>Todavía no hay ejercicios. Creá el primero.</p>
+    {% endif %}
+  </section>
+{% endblock %}

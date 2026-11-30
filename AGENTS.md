@@ -15,7 +15,7 @@ py -3.15 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 
 # Ejecutar
-.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory
 # Abrir http://127.0.0.1:8000
 
 # Probar

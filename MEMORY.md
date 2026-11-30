@@ -1,16 +1,18 @@
 # MEMORY — Gym Tracker
 
 ## Estado actual
-- Spec 001 (fase 1) aprobada. T1 a T4 completadas; T5 no iniciada.
+- Spec 001 (fase 1) aprobada. T1 a T5 completadas; T6 no iniciada.
 - Python 3.15.0 funciona: todas las dependencias instalaron con wheels para 3.15.
   No se usó el respaldo de Python 3.13/3.14.
 - `.venv` creado en la raíz; dependencias en `requirements.txt` (sin versiones fijas).
-- `app/main.py`: `create_app(db_path=None)` arma la app, monta `/static`,
-  inicializa la base y define las rutas. Sin argumentos usa `data/gym.db`.
-  La app se ejecuta con
+- `app/main.py`: `create_app(db_path=None, today_provider=None)` arma la app,
+  monta `/static`, inicializa la base y define las rutas. Sin argumentos usa
+  `data/gym.db`; `today_provider` por defecto es `date.today` y las rutas lo
+  llaman en vez de usar `date.today()` directamente. La app se ejecuta con
   `.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory`.
-- `app/repository.py`: consultas SQL de ejercicios (listar, crear, renombrar,
-  eliminar) y traducción de errores de SQLite a mensajes en español.
+- `app/repository.py`: consultas SQL de ejercicios y de plantillas (versiones,
+  ítems, conteos y guardado transaccional), con traducción de errores de SQLite
+  a mensajes en español.
 - `app/schema.sql` define las 5 tablas y sus restricciones.
 - `app/db.py`: `connect(path)` activa `PRAGMA foreign_keys = ON` en cada conexión;
   `init_db(path)` crea las tablas si faltan y fija `PRAGMA user_version = 1`.
@@ -18,9 +20,9 @@
 - `app/logic/validation.py`: `validate_set`, `validate_session_date`,
   `validate_template_items` y `normalize_exercise_name`.
 - `app/logic/templates.py`: `resolve_version(versions, weekday, day)`.
-- Plantillas: `base.html`, `index.html` y `exercises.html`; CSS en
-  `app/static/style.css`.
-- `pytest`: 112 pruebas en verde.
+- Plantillas HTML: `base.html`, `index.html`, `exercises.html`, `templates.html`
+  y `template_edit.html`; CSS en `app/static/style.css`.
+- `pytest`: 133 pruebas en verde (1 advertencia conocida de Starlette/httpx).
 
 ## Decisiones
 - `pytest.ini` agrega la raíz al `pythonpath` para importar `app` al correr `pytest`.
@@ -50,5 +52,24 @@
   `session_set.session_id` usan el comportamiento por defecto (NO ACTION),
   porque el plan solo pide `ON DELETE RESTRICT` para `exercise_id`.
 
+- T5: `/templates` muestra los 7 días con estado y fecha de vigencia;
+  `/templates/{weekday}` edita el día. El guardado usa `valid_from` igual a la
+  fecha inyectada. Si ya hay versión de ese día con esa fecha, se reemplaza su
+  contenido; si el contenido es idéntico a la versión vigente, no se escribe
+  nada y se avisa "Sin cambios".
+- La comparación de "sin cambios" usa la lista ordenada de
+  `(exercise_id, planned_sets, planned_reps)` y el estado de descanso. Cambiar
+  solo el orden cuenta como cambio.
+- Si se marca "Día de descanso", se ignoran las filas de ejercicios enviadas y
+  la versión queda sin ítems. La lista sigue visible (sin JavaScript) y un texto
+  aclara que se ignora.
+- Un día de entrenamiento sin ejercicios se rechaza; también ejercicios
+  repetidos y series/repeticiones que no sean enteros mayores a 0. Los errores
+  vuelven a la edición con mensaje y no guardan nada; los valores escritos no se
+  conservan tras la redirección.
+- Las versiones anteriores y las sesiones no se tocan: solo se actualiza la
+  versión de hoy si existe; si no, se inserta una nueva. La fecha se muestra en
+  formato `AAAA-MM-DD`.
+
 ## Siguiente
-- T5: plantillas por día con versiones.
+- T6: registro de sesión.

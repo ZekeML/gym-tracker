@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% macro item_row(index, exercises, item=None) %}
+  <div class="item-row">
+    <label for="exercise-{{ index }}">Ejercicio</label>
+    <select id="exercise-{{ index }}" name="exercise_id_{{ index }}">
+      <option value="">— Elegir —</option>
+      {% for exercise in exercises %}
+        <option value="{{ exercise['id'] }}"{% if item and item['exercise_id'] == exercise['id'] %} selected{% endif %}>{{ exercise['name'] }}</option>
+      {% endfor %}
+    </select>
+
+    <div class="item-values">
+      <div>
+        <label for="sets-{{ index }}">Series</label>
+        <input id="sets-{{ index }}" name="planned_sets_{{ index }}" type="number" min="1" step="1" value="{{ item['planned_sets'] if item else '' }}">
+      </div>
+      <div>
+        <label for="reps-{{ index }}">Repeticiones</label>
+        <input id="reps-{{ index }}" name="planned_reps_{{ index }}" type="number" min="1" step="1" value="{{ item['planned_reps'] if item else '' }}">
+      </div>
+    </div>
+
+    {% if item %}
+      <label class="remove">
+        <input type="checkbox" name="remove_{{ index }}"> Quitar
+      </label>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% block title %}{{ weekday_name }} — Plantilla{% endblock %}
+
+{% block content %}
+  <h1>{{ weekday_name }}</h1>
+  <p><a href="/templates">Volver a plantillas</a></p>
+
+  {% if ok_message %}
+    <p class="message message-ok" role="status">{{ ok_message }}</p>
+  {% endif %}
+  {% if error_message %}
+    <p class="message message-error" role="alert">{{ error_message }}</p>
+  {% endif %}
+
+  <p>
+    {% if valid_from %}
+      Versión vigente desde {{ valid_from }}.
+    {% else %}
+      Este día todavía no tiene una plantilla configurada.
+    {% endif %}
+  </p>
+
+  <form method="post" action="/templates/{{ weekday }}" class="stack">
+    <div class="rest-toggle">
+      <input type="checkbox" id="is-rest" name="is_rest"{% if is_rest %} checked{% endif %}>
+      <label for="is-rest">Día de descanso</label>
+    </div>
+
+    <section class="exercise-section" aria-labelledby="exercises-title">
+      <h2 id="exercises-title">Ejercicios</h2>
+      <p class="hint">Si marcás “Día de descanso”, esta lista se ignora al guardar.</p>
+
+      {% for item in items %}
+        {{ item_row(loop.index0, exercises, item) }}
+      {% endfor %}
+
+      {% for index in empty_rows %}
+        {{ item_row(index, exercises) }}
+      {% endfor %}
+
+      <p class="hint">Para agregar más de 3 ejercicios, guardá y volvé a editar.</p>
+    </section>
+
+    <button type="submit">Guardar</button>
+  </form>
+{% endblock %}

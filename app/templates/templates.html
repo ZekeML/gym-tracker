@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Plantillas — Gym Tracker{% endblock %}
+
+{% block content %}
+  <h1>Plantillas</h1>
+  <p>Configurá la rutina de cada día de la semana.</p>
+
+  <ul class="template-list">
+    {% for day in days %}
+      <li class="template-item">
+        <div>
+          <strong>{{ day.name }}</strong>
+          <span class="template-state">{{ day.state }}</span>
+          {% if day.valid_from %}
+            <small>Desde {{ day.valid_from }}</small>
+          {% endif %}
+        </div>
+        <a class="button-link" href="/templates/{{ day.weekday }}">Editar</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

@@ -33,7 +33,7 @@ Estado: aprobada
   - Pantalla para crear, renombrar y eliminar ejercicios.
   - Hecho cuando: las pruebas de rutas pasan (duplicado rechazado sin distinguir mayúsculas, renombrar cambia el nombre en todos lados, eliminación bloqueada con mensaje si está en uso) y se verifica a mano en el navegador.
 
-- [ ] **T5. Plantillas por día con versiones.** RF-5, RF-5b, RF-6
+- [x] **T5. Plantillas por día con versiones.** RF-5, RF-5b, RF-6
   - Pantalla con los 7 días, edición de cada uno y creación de versión nueva con fecha de vigencia.
   - Hecho cuando: las pruebas del comportamiento real pasan: el cambio rige desde hoy, modificar dos veces el mismo día reemplaza la versión de ese día, las sesiones anteriores no cambian y se rechaza un ejercicio repetido con mensaje.
   - Entendé: qué pasa con la rutina anterior cuando editás una plantilla.

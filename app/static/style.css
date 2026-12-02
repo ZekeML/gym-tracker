@@ -76,13 +76,19 @@ label {
   font-weight: 600;
 }
 
-input[type="text"] {
+input[type="text"],
+input[type="date"],
+textarea {
   width: 100%;
   padding: 0.65rem;
   border: 1px solid var(--border);
   border-radius: 0.4rem;
   background: var(--surface);
   font: inherit;
+}
+
+textarea {
+  resize: vertical;
 }
 
 button {
@@ -221,4 +227,60 @@ select {
 .hint {
   color: #52606d;
   font-size: 0.9rem;
+}
+
+.today-card {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.today-day {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.today-state {
+  margin: 0.35rem 0 0;
+}
+
+.session-exercise {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.session-exercise h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.session-exercise .hint {
+  margin: 0;
+}
+
+.set-rows {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.set-row {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.set-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.set-values {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar sesión{% endblock %}
+
+{% block content %}
+  <h1>Registrar sesión</h1>
+
+  {% if error_message %}
+    <p class="message message-error" role="alert">{{ error_message }}</p>
+  {% endif %}
+
+  <form method="get" action="/sessions/new" class="stack">
+    <div>
+      <label for="weekday">Plantilla</label>
+      <select id="weekday" name="weekday">
+        <option value=""{% if selected_weekday is none %} selected{% endif %}>— Elegir —</option>
+        {% for choice in choices %}
+          <option value="{{ choice.weekday }}"{% if choice.weekday == selected_weekday %} selected{% endif %}>{{ choice.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="date">Fecha</label>
+      <input id="date" name="date" type="date" value="{{ chosen_date }}" max="{{ today }}">
+    </div>
+
+    <button type="submit">Cargar</button>
+  </form>
+
+  {% if not choices %}
+    <p class="message">No hay plantillas de entrenamiento para la fecha elegida. <a href="/templates">Configurar plantillas</a>.</p>
+  {% elif selected_choice is none %}
+    <p class="hint">Elegí una plantilla de entrenamiento y tocá Cargar.</p>
+  {% else %}
+    <form method="post" action="/sessions" class="stack session-form">
+      {% for item in items %}
+        <section class="session-exercise" data-set-section data-exercise-id="{{ item['exercise_id'] }}">
+          <h2>{{ item['exercise_name'] }}</h2>
+          <p class="hint">Previsto: {{ item['planned_sets'] }} series de {{ item['planned_reps'] }}</p>
+
+          <div class="set-rows" data-set-rows data-next-set="{{ item['planned_sets'] + 1 }}">
+            {% for set_number in range(1, item['planned_sets'] + 1) %}
+              <div class="set-row" data-set-row data-set-number="{{ set_number }}">
+                <p class="set-title" data-set-title>Serie {{ set_number }}</p>
+                <div class="set-values">
+                  <div>
+                    <label for="weight-{{ item['exercise_id'] }}-{{ set_number }}" data-field-label="weight">Peso (kg)</label>
+                    <input
+                      id="weight-{{ item['exercise_id'] }}-{{ set_number }}"
+                      name="weight_{{ item['exercise_id'] }}_{{ set_number }}"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      data-field="weight"
+                    >
+                  </div>
+                  <div>
+                    <label for="reps-{{ item['exercise_id'] }}-{{ set_number }}" data-field-label="reps">Repeticiones</label>
+                    <input
+                      id="reps-{{ item['exercise_id'] }}-{{ set_number }}"
+                      name="reps_{{ item['exercise_id'] }}_{{ set_number }}"
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="off"
+                      data-field="reps"
+                    >
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+
+          <button type="button" data-add-set>Agregar serie</button>
+        </section>
+      {% endfor %}
+
+      <div>
+        <label for="note">Nota (opcional)</label>
+        <textarea id="note" name="note" rows="3"></textarea>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}
+
+{% block scripts %}
+  <script src="/static/session.js"></script>
+{% endblock %}

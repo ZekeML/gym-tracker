@@ -41,6 +41,11 @@ Estado: aprobada
 - [ ] **T6. Registro de sesión.** RF-7, RF-8, RF-9, RF-10, RF-13, RF-14, RF-15, RF-16, RF-17
   - Pantalla para elegir plantilla y fecha, cargar series (con serie extra) y una nota final, y guardar.
   - Hecho cuando: las pruebas de rutas pasan y el flujo completo se verifica a mano: se cargan series, se omite una vacía, se rechaza una fecha futura y un duplicado.
+  - [x] **T6a. Elegir plantilla y fecha, y cargar las series.** RF-7, RF-8, RF-9
+    - Inicio muestra la plantilla de hoy (día y estado) y el botón "Registrar sesión". `/sessions/new` tiene un select solo con plantillas de entrenamiento (por defecto la de hoy), la fecha (por defecto hoy) y el botón "Cargar" por GET. Debajo muestra una fila por serie prevista con peso y repeticiones lado a lado, "Previsto: N series de R", "Agregar serie" con JavaScript propio y una nota final. Usa la versión vigente en la fecha elegida o la primera si la fecha es anterior. No guarda datos.
+    - Hecho cuando: las pruebas de rutas pasan; la verificación visual conjunta a 360 px queda para T10.
+  - [ ] **T6b. Guardar la sesión.** RF-10, RF-13, RF-14, RF-15, RF-16, RF-17
+    - POST del formulario con la nota, las series extra, la validación de cada serie, la fecha futura y el duplicado de plantilla y fecha.
 
 - [ ] **T7. Referencia de la semana anterior.** RF-11, RF-12
   - Cada serie muestra lo que se hizo en la última sesión de esa plantilla anterior a la fecha, sin copiar valores en los campos.

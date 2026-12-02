@@ -3,7 +3,16 @@
 {% block title %}Gym Tracker{% endblock %}
 
 {% block content %}
-  <h1>Gym Tracker</h1>
-  <p>Registro local de entrenamientos.</p>
-  <p><a class="button-link" href="/exercises">Administrar ejercicios</a></p>
+  <h1>Hoy</h1>
+
+  <section class="today-card">
+    <p class="today-day">{{ weekday_name }} — {{ today }}</p>
+    <p class="today-state">Plantilla: {{ state }}</p>
+    {% if valid_from %}
+      <p class="hint">Versión vigente desde {{ valid_from }}.</p>
+    {% endif %}
+  </section>
+
+  <p><a class="button-link" href="/sessions/new">Registrar sesión</a></p>
+  <p><a href="/exercises">Administrar ejercicios</a></p>
 {% endblock %}

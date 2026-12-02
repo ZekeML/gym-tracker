@@ -2,13 +2,13 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlencode
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import db, repository
-from app.logic.templates import resolve_version
+from app.logic.templates import resolve_version, version_for_session
 from app.logic.validation import normalize_exercise_name, validate_template_items
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -58,10 +58,122 @@ def create_app(db_path=None, today_provider=None):
 
     @application.get("/", response_class=HTMLResponse)
     def home(request: Request):
+        today = today_provider()
+        versions = repository.list_template_versions(db_path, today.weekday())
+        current = resolve_version(versions, today.weekday(), today)
+        counts = repository.template_item_counts(db_path)
+
         return templates.TemplateResponse(
             request,
             "index.html",
-            {"title": "Gym Tracker", "active": "home"},
+            {
+                "title": "Gym Tracker",
+                "active": "home",
+                "today": today,
+                "weekday_name": WEEKDAYS[today.weekday()],
+                "state": _template_state(current, counts),
+                "valid_from": (
+                    current["valid_from"] if current is not None else None
+                ),
+            },
+        )
+
+    @application.get("/sessions/new", response_class=HTMLResponse)
+    def session_new_page(
+        request: Request,
+        weekday: str | None = None,
+        session_date: str | None = Query(None, alias="date"),
+    ):
+        today = today_provider()
+        chosen_date = today
+        error_message = None
+
+        if session_date is not None and session_date.strip():
+            try:
+                chosen_date = date.fromisoformat(session_date.strip())
+            except ValueError:
+                error_message = "La fecha no es válida."
+
+        versions = repository.list_template_versions(db_path)
+        versions_by_weekday = {number: [] for number in range(7)}
+        for version in versions:
+            versions_by_weekday[version["weekday"]].append(version)
+
+        choices = []
+        for number, name in enumerate(WEEKDAYS):
+            version = version_for_session(
+                versions_by_weekday[number], number, chosen_date
+            )
+            if version is None or version["is_rest"]:
+                continue
+            choices.append(
+                {
+                    "weekday": number,
+                    "name": name,
+                    "version": version,
+                }
+            )
+
+        selected_weekday = None
+        weekday_was_requested = weekday is not None
+        if weekday_was_requested and weekday.strip():
+            try:
+                requested_weekday = int(weekday)
+            except ValueError:
+                error_message = (
+                    error_message or "La plantilla elegida no es válida."
+                )
+            else:
+                if requested_weekday not in range(7):
+                    error_message = (
+                        error_message or "La plantilla elegida no es válida."
+                    )
+                elif any(
+                    choice["weekday"] == requested_weekday
+                    for choice in choices
+                ):
+                    selected_weekday = requested_weekday
+                else:
+                    error_message = error_message or (
+                        "Esa plantilla no es de entrenamiento en la fecha "
+                        "elegida."
+                    )
+
+        if not weekday_was_requested and any(
+            choice["weekday"] == today.weekday() for choice in choices
+        ):
+            selected_weekday = today.weekday()
+
+        selected_choice = next(
+            (
+                choice
+                for choice in choices
+                if choice["weekday"] == selected_weekday
+            ),
+            None,
+        )
+        items = (
+            repository.list_template_items(
+                db_path, selected_choice["version"]["id"]
+            )
+            if selected_choice is not None
+            else []
+        )
+
+        return templates.TemplateResponse(
+            request,
+            "session_new.html",
+            {
+                "title": "Registrar sesión",
+                "active": "sessions",
+                "today": today,
+                "chosen_date": chosen_date,
+                "choices": choices,
+                "selected_weekday": selected_weekday,
+                "selected_choice": selected_choice,
+                "items": items,
+                "error_message": error_message,
+            },
         )
 
     @application.get("/exercises", response_class=HTMLResponse)
@@ -122,23 +234,14 @@ def create_app(db_path=None, today_provider=None):
         days = []
         for weekday, name in enumerate(WEEKDAYS):
             current = resolve_version(versions_by_weekday[weekday], weekday, today)
-            if current is None:
-                state = "Sin configurar"
-                valid_from = None
-            elif current["is_rest"]:
-                state = "Descanso"
-                valid_from = current["valid_from"]
-            else:
-                count = counts.get(current["id"], 0)
-                state = f"{count} ejercicio" if count == 1 else f"{count} ejercicios"
-                valid_from = current["valid_from"]
-
             days.append(
                 {
                     "weekday": weekday,
                     "name": name,
-                    "state": state,
-                    "valid_from": valid_from,
+                    "state": _template_state(current, counts),
+                    "valid_from": (
+                        current["valid_from"] if current is not None else None
+                    ),
                 }
             )
 
@@ -247,6 +350,16 @@ def create_app(db_path=None, today_provider=None):
 def _require_weekday(weekday):
     if weekday not in range(7):
         raise HTTPException(status_code=404, detail="Día de la semana inexistente.")
+
+
+def _template_state(version, counts):
+    if version is None:
+        return "Sin configurar"
+    if version["is_rest"]:
+        return "Descanso"
+
+    count = counts.get(version["id"], 0)
+    return f"{count} ejercicio" if count == 1 else f"{count} ejercicios"
 
 
 def _form_text(form, key):
